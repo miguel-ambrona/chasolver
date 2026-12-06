@@ -68,6 +68,31 @@ impl Analysis {
         }
     }
 
+    /// The squares always attacked by `color`'s pieces other than the one that
+    /// started on `excluded`: [`Self::update_attacked_squares`] for one color,
+    /// without that piece.
+    fn attacked_without(&self, color: Color, excluded: Square) -> BitBoard {
+        let mut result = EMPTY;
+        for s in
+            self.board.color_combined(color) & !self.capturable & !BitBoard::from_square(excluded)
+        {
+            let piece = self.board.piece_on(s).unwrap();
+            let mut attacked = !EMPTY;
+            let mut potential_obstacles = !self.clear;
+            if piece == Piece::Bishop {
+                potential_obstacles &= !(self.board.color_combined(color)
+                    & self.board.pieces(Piece::Bishop)
+                    & !self.reachable_by_non_bishop[color.to_index()]
+                    & !self.capturable);
+            }
+            for t in self.reachable[s.to_index()] {
+                attacked &= get_piece_attacks(piece, color, t, potential_obstacles);
+            }
+            result |= attacked;
+        }
+        result
+    }
+
     /// Performs a fixpoint iteration to saturate the analysis state.
     ///
     /// This method iteratively expands the reachable squares for each piece
@@ -186,10 +211,31 @@ impl Analysis {
 
         // Filter targets if we are mating the white king.
         if color == Color::Black && white_king & self.steady != EMPTY {
+            // Read before the move, like the stalemate filter below. The white king is
+            // steady only while what confines it stays put: once this piece has left
+            // `source`, the king may escape (or take it), and the king's steadiness may
+            // itself rest on this filter. E.g. in
+            // `1b2kb2/8/3pp3/3p2p1/1p1K1pP1/1P1P1P2/5P2/1B1B1B2 b - -` the e6 pawn guards
+            // d5, so ...e5+ looked like mate, although 1... e5+ 2. Kxd5 e4 3. dxe4 Bc7
+            // 4. Ke6 Bd8 5. Bb5# is a helpmate. So a check is only ruled out if the
+            // king's neighbors stay attacked by the other black pieces, by White's steady
+            // pieces or by the checking piece from `t`.
+            let white_king_sq = white_king.to_square();
+            let held_by_others = self.attacked_without(Color::Black, initial_square);
+            let white_steady = self.board.color_combined(Color::White) & self.steady;
+            let king_may_escape = |t: Square| {
+                get_king_moves(white_king_sq)
+                    & !white_steady
+                    & !held_by_others
+                    & !get_piece_attacks(piece, color, t, !self.clear)
+                    != EMPTY
+            };
+
             // Direct check: the piece moving to `t` attacks the white king.
             for t in targets {
                 if white_king & get_piece_attacks(piece, color, t, !self.clear) != EMPTY
                     && BitBoard::from_square(t) & self.sacrificable[0] == EMPTY
+                    && !king_may_escape(t)
                 {
                     targets &= !BitBoard::from_square(t);
                 }
@@ -197,7 +243,6 @@ impl Analysis {
 
             // Discovered check: moving from `source` to `t` opens a line for a steady black
             // piece to check the white king.
-            let white_king_sq = white_king.to_square();
             let blockers = !self.clear & !BitBoard::from_square(source);
             let potential_checkers = self.board.color_combined(Color::Black)
                 & self.steady
@@ -212,6 +257,7 @@ impl Analysis {
                         blockers | BitBoard::from_square(t),
                     ) & white_king
                         != EMPTY
+                        && !king_may_escape(t)
                     {
                         targets &= !BitBoard::from_square(t);
                         break;

@@ -3489,3 +3489,17 @@ WB k7/P7/p7/Kp6/1P6/1P6/8/8 w - -
 WB k7/P7/p7/Kp6/pP6/P7/8/8 b - -
 WB 7k/7P/5p1K/5Pp1/6P1/8/8/8 w - -
 WB 7k/6pp/6Pp/6pK/5pPp/5P1P/8/8 w - -
+#
+#  Positions where the filter of checks to a steady white king missed that the
+#  checking piece, by moving, frees that king (here the e6 pawn guards d5), and
+#  so claimed a helpmate was impossible. Found by random search, not from real
+#  games.
+#
+WB 1b2kb2/8/3pp3/3p2p1/1p1K1pP1/1P1P1P2/5P2/1B1B1B2 b - -
+WB 1b2kb2/8/3pp3/3p2p1/1p1K1pP1/1P1P1P2/8/1B1B1B2 b - -
+WB 1b2kb2/8/3pp3/3p2p1/1p1K1pP1/1P1P1P2/8/1B1B1B2 w - -
+WB 1bkb1b2/8/3pp3/3p2p1/1p1K1pP1/1P1P1P2/8/1B1B1B2 b - -
+WB 1b2k3/8/3pp3/3p2p1/1p1K1pP1/1P1P1P2/4B3/1B1B1B2 b - -
+WB 4kb2/8/3pp3/3p2p1/1p1K1pP1/1P1P1P2/5P2/1B3B2 b - -
+WB 1b2kb2/8/1p1pp3/3p2p1/1p1K1pP1/1P1P1P2/5P2/1B1B1B2 b - -
+WB 1b3b2/3p4/2kpp3/3p2p1/1p1K1pP1/1P1P1P2/8/1B1B1B2 b - -
