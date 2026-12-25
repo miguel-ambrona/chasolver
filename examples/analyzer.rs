@@ -9,7 +9,8 @@ use chess::{Board, Color};
 
 /// Reads positions from stdin, one per line, in the form `<FEN> [white|black]`
 /// (the trailing color sets the intended winner; if omitted, it defaults to the
-/// side not to move).
+/// side not to move). The castling field may use Chess960 rights, in X-FEN
+/// (`KQkq`) or Shredder-FEN (`HAha`).
 ///
 /// Runs `winnability` (or `is_unwinnable_fast` under `--fast`) on each and
 /// prints the verdict. Reports timing stats to stderr on exit.

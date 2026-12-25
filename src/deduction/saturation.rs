@@ -10,8 +10,8 @@
 //! [`Analysis`] hold.
 
 use chess::{
-    get_file, get_king_moves, get_pawn_attacks, line, BitBoard, Color, Piece, Square, EMPTY,
-    NUM_COLORS,
+    get_file, get_king_moves, get_pawn_attacks, line, BitBoard, Color, Piece, Square, ALL_COLORS,
+    CASTLE_SIDES, EMPTY, NUM_COLORS,
 };
 
 use super::{
@@ -103,6 +103,8 @@ impl Analysis {
         loop {
             let mut progress = false;
 
+            self.update_castles(&mut progress);
+
             for s in *self.board.combined() {
                 let piece = self.board.piece_on(s).unwrap();
                 let color = self.board.color_on(s).unwrap();
@@ -177,6 +179,31 @@ impl Analysis {
 
             if !progress {
                 break;
+            }
+        }
+    }
+
+    /// Marks where the king and the rook would land as reachable, for every
+    /// castle that may still be played. A castle can never be played if a
+    /// steady piece stands in its way. Otherwise, we assume that it can.
+    ///
+    /// In Chess960 the rook can jump over a king that never moves: with the
+    /// king on g1 and the rook on h1, O-O brings the rook to f1.
+    fn update_castles(&mut self, progress: &mut bool) {
+        for color in ALL_COLORS {
+            for side in CASTLE_SIDES {
+                let Some(castle) = self.board.castle(color, side) else { continue };
+                if castle.path() & self.steady != EMPTY {
+                    continue;
+                }
+
+                let king_to = BitBoard::from_square(castle.king_to);
+                self.update_reachable(castle.king_from, king_to, progress);
+                self.update_movable(castle.king_from, king_to, progress);
+
+                let rook_to = BitBoard::from_square(castle.rook_to);
+                self.update_reachable(castle.rook_from, rook_to, progress);
+                self.update_movable(castle.rook_from, rook_to, progress);
             }
         }
     }
