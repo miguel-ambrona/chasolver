@@ -1,4 +1,7 @@
-use chess::{BitBoard, Board, BoardBuilder, ChessMove, Color, Rank, Square, ALL_PIECES};
+use chess::{
+    BitBoard, Board, BoardBuilder, ChessMove, Color, Rank, Square, ALL_COLORS, ALL_PIECES,
+    CASTLE_SIDES,
+};
 
 use crate::Winnability;
 
@@ -39,8 +42,13 @@ pub(crate) fn mirror_board(board: &Board) -> Board {
     }
 
     builder.side_to_move(!board.side_to_move());
-    builder.castle_rights(Color::White, board.castle_rights(Color::Black));
-    builder.castle_rights(Color::Black, board.castle_rights(Color::White));
+    for color in ALL_COLORS {
+        for side in CASTLE_SIDES {
+            if let Some(rook) = board.castle_rook(color, side) {
+                builder.castle_rook(!color, side, rook.get_file());
+            }
+        }
+    }
 
     if let Some(ep_square) = board.en_passant() {
         builder.en_passant(Some(ep_square.get_file()));

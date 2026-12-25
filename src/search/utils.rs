@@ -92,9 +92,10 @@ pub(crate) fn insufficient_white_material(board: &Board) -> bool {
 // Move queries.
 // ---------------------------------------------------------------------------
 
-/// Check if a move is a capture.
+/// Check if a move is a capture. The destination must hold an enemy piece: a
+/// Chess960 castle is written as the king moving onto its own rook.
 pub(crate) fn is_capture(board: &Board, m: ChessMove) -> bool {
-    board.piece_on(m.get_dest()).is_some()
+    board.color_on(m.get_dest()) == Some(!board.side_to_move())
 }
 
 /// Check if a move is a white pawn advance (moving toward rank 8).

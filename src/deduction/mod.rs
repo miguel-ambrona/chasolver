@@ -135,4 +135,23 @@ mod tests {
         let board = Board::from_str("8/6R1/8/6p1/2N2pP1/PPPP4/QNP2P1N/1Bk1K2R b - g3").unwrap();
         assert!(!is_statically_unwinnable(&board));
     }
+
+    /// A king that never moves does not lock in the rook beside it if it can
+    /// still castle: here O-O leaves the king on g1 and brings the rook to f1.
+    #[test]
+    fn test_castle_past_a_steady_king() {
+        let board = Board::from_str("8/8/3k4/8/p1p3p1/PpPp1pPp/1P1PpP1P/4B1KR b K -").unwrap();
+        assert!(!is_statically_unwinnable(&board));
+
+        let board = Board::from_str("8/8/3k4/8/p1p3p1/PpPp1pPp/1P1PpP1P/4B1KR b - -").unwrap();
+        assert!(is_statically_unwinnable(&board));
+    }
+
+    /// The right to castle is of no use if a piece that never moves, here the
+    /// bishop on b1, stands in the way.
+    #[test]
+    fn test_castle_blocked_forever() {
+        let board = Board::from_str("4k3/8/8/8/1p1p1p1p/pPpPpPpP/P1P1P1P1/RB1K4 w Q -").unwrap();
+        assert!(is_statically_unwinnable(&board));
+    }
 }

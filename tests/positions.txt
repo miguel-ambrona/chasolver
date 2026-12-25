@@ -3503,3 +3503,16 @@ WB 1b2k3/8/3pp3/3p2p1/1p1K1pP1/1P1P1P2/4B3/1B1B1B2 b - -
 WB 4kb2/8/3pp3/3p2p1/1p1K1pP1/1P1P1P2/5P2/1B3B2 b - -
 WB 1b2kb2/8/1p1pp3/3p2p1/1p1K1pP1/1P1P1P2/5P2/1B1B1B2 b - -
 WB 1b3b2/3p4/2kpp3/3p2p1/1p1K1pP1/1P1P1P2/8/1B1B1B2 b - -
+
+#
+#  Chess960 positions where castling matters. In the first three, the king is
+#  locked in but can still castle: the rook jumps over it. The fourth is the
+#  second without that right. In the last two, the castling rook is walled in
+#  forever.
+#
+WB 8/8/3k4/8/p1p3p1/PpPp1pPp/1P1PpP1P/4B1KR w K -
+WB 8/8/3k4/8/p1p3p1/PpPp1pPp/1P1PpP1P/4B1KR b K -
+WB 4b1kr/1p1pPp1p/pPpP1PpP/P1P1B1P1/8/3K4/8/8 b k -
+-- 8/8/3k4/8/p1p3p1/PpPp1pPp/1P1PpP1P/4B1KR b - -
+-- 4k3/8/8/8/1p1p1p1p/pPpPpPpP/P1P1P1P1/RB1K4 w Q -
+-- rb1k4/p1p1p1p1/PpPpPpPp/1P1P1P1P/8/8/8/4K3 b q -

@@ -12,7 +12,7 @@ keywords = ["chess", "helpmate", "FIDE", "solver"]
 categories = ["games", "algorithms"]
 
 [dependencies]
-chess = "3.2"
+chess = { git = "https://github.com/cuneytinan/chess", branch = "chess960" }
 rustc-hash = "2.1"
 
 [dev-dependencies]

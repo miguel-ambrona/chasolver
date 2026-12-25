@@ -100,6 +100,10 @@ assert_eq!(mated_board.side_to_move(), Color::Black);
 > quickly, reach for `is_unwinnable_fast` instead, see
 > [Performance](#performance) for the speed difference.
 
+Chess960 positions work the same way, with castling rights in X-FEN (`KQkq`) or
+Shredder-FEN (`HAha`). Castles that do not exist in standard chess are written
+as the king moving onto its own rook (`g1h1`).
+
 Full API documentation is available at
 [docs.rs/chasolver](https://docs.rs/chasolver), and an interactive analyzer at
 [chasolver.org](https://chasolver.org).
